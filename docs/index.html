@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hazine Avı</title>
+<meta name="description" content="Kampüse sanal hazine bırak, arkadaşların sıcak-soğuk radarıyla bulsun.">
+<meta name="theme-color" content="#14402F">
+<link rel="icon" href="ikon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<main>
+  <section id="ana">
+    <h1>Hazine Avı</h1>
+    <p class="soluk">Kampüse hazine bırak, arkadaşların bulsun.</p>
+    <div class="ikili">
+      <button class="ana" id="birakAc">Hazine bırak</button>
+      <button class="cizgili" id="kodEkleAc">Kod ile ekle</button>
+    </div>
+    <div class="sekmeler" role="tablist">
+      <button role="tab" id="sekmeAranan" aria-selected="true"></button>
+      <button role="tab" id="sekmeBirakilan" aria-selected="false"></button>
+    </div>
+    <p id="bos" class="soluk"></p>
+    <ul id="liste"></ul>
+    <p class="not">Hazinelerin yalnızca bu tarayıcıda saklanır. Android uygulamasıyla aynı kodları kullanır. <a href="https://github.com/semihuzel/hazine-avi">Kaynak kod</a></p>
+  </section>
+
+  <section id="birak" hidden>
+    <button class="geri" data-geri>‹ Geri</button>
+    <h2>Hazine bırak</h2>
+    <p class="soluk">Hazineyi bırakmak istediğin yerde dur. Konumun kaydedilecek.</p>
+    <p id="konumDurumu" class="durumYazi">Konum aranıyor</p>
+    <form id="birakForm" novalidate>
+      <label for="ipucu">İpucu</label>
+      <input id="ipucu" maxlength="80" placeholder="Örn. kütüphane girişindeki çınarın altı" autocomplete="off" aria-describedby="ipucuHata">
+      <p id="ipucuHata" class="hata" role="alert"></p>
+      <label for="mesaj">Gizli mesaj</label>
+      <textarea id="mesaj" maxlength="300" rows="3" placeholder="Bulan kişi bunu görecek"></textarea>
+      <fieldset>
+        <legend>Ne kadar yaklaşınca açılsın?</legend>
+        <label class="secim"><input type="radio" name="yaricap" value="15"> 15 m</label>
+        <label class="secim"><input type="radio" name="yaricap" value="30" checked> 30 m</label>
+        <label class="secim"><input type="radio" name="yaricap" value="60"> 60 m</label>
+      </fieldset>
+      <button class="ana" id="birakButon" type="submit" disabled>Hazineyi buraya bırak</button>
+    </form>
+  </section>
+
+  <section id="paylas" hidden>
+    <button class="geri" data-geri>‹ Geri</button>
+    <h2>Hazinen hazır</h2>
+    <p class="soluk">Arkadaşın QR kodu telefon kamerasıyla okutsun. Hazine Avı sitesi açılır ve hazine eklenir.</p>
+    <div id="qr" role="img" aria-label="Hazine QR kodu"></div>
+    <p class="etiket">İpucu</p>
+    <p id="paylasIpucu" class="buyuk"></p>
+    <p class="etiket">Gizli mesaj</p>
+    <p id="paylasMesaj"></p>
+    <p id="paylasBilgi" class="soluk"></p>
+    <button class="ana" id="paylasButon">Linki paylaş</button>
+    <p id="kopyalandi" class="soluk ortali" role="status"></p>
+    <button class="sade kirmizi" id="silButon">Hazineyi sil</button>
+  </section>
+
+  <section id="ara" hidden>
+    <button class="geri beyaz" data-geri>‹ Geri</button>
+    <p class="kucuk">İPUCU</p>
+    <h2 id="araIpucu"></h2>
+    <p id="sunumBant" hidden>SUNUM MODU · konum simüle ediliyor</p>
+    <div class="radar">
+      <svg id="ok" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="rgba(255,255,255,.2)"/><path d="M50 14 74 80 50 66 26 80Z" fill="#fff"/></svg>
+      <p id="mesafe">–</p>
+      <p id="durum" role="status">Konum aranıyor</p>
+      <p id="dogruluk" class="kucuk"></p>
+      <button class="sade beyaz" id="pusulaButon" hidden>Pusulayı aç</button>
+    </div>
+    <div id="odul" hidden>
+      <p class="odulBaslik">Hazineyi buldun!</p>
+      <p id="odulMesaj"></p>
+      <p id="odulZaman" class="soluk"></p>
+    </div>
+    <button class="beyazButon" id="acButon" hidden>Hazineyi aç</button>
+    <button class="sade beyaz" id="sunumButon">Sunum modu</button>
+  </section>
+</main>
+
+<dialog id="kodDialog">
+  <h2>Kod ile ekle</h2>
+  <div id="kodSecim">
+    <button class="cizgili" id="qrOkut">QR kodu okut</button>
+    <label for="kodMetin">ya da kodu / linki yapıştır</label>
+    <textarea id="kodMetin" rows="3" placeholder="HAZINE1. ile başlayan kod ya da link"></textarea>
+    <p id="kodHata" class="hata" role="alert"></p>
+    <button class="ana" id="kodEkle">Ekle</button>
+    <button class="sade" id="ornekEkle">Örnek hazine ekle (sunum için)</button>
+  </div>
+  <div id="tarayici" hidden>
+    <video id="kamera" playsinline muted></video>
+    <p class="soluk ortali">QR kodu çerçeveye al</p>
+  </div>
+  <button class="sade" id="dialogKapat">Kapat</button>
+</dialog>
+
+<script src="lib/qrcode.js"></script>
+<script src="lib/jsQR.js"></script>
+<script type="module" src="uygulama.js"></script>
+</body>
+</html>

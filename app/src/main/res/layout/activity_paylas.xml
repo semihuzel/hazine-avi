@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/paylas_baslik"
+            android:textColor="@color/metin"
+            android:textSize="26sp"
+            android:textStyle="bold" />
+
+        <TextView
+            style="@style/Aciklama"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="@string/paylas_aciklama" />
+
+        <ImageView
+            android:id="@+id/qr"
+            android:layout_width="260dp"
+            android:layout_height="260dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="20dp"
+            android:background="@drawable/kart"
+            android:contentDescription="@string/paylas_baslik"
+            android:padding="12dp" />
+
+        <TextView
+            style="@style/Etiket"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="@string/ipucu_etiket"
+            android:textColor="@color/metin_soluk"
+            android:textSize="13sp" />
+
+        <TextView
+            android:id="@+id/paylasIpucu"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textColor="@color/metin"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <TextView
+            style="@style/Etiket"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:text="@string/mesaj_etiket"
+            android:textColor="@color/metin_soluk"
+            android:textSize="13sp" />
+
+        <TextView
+            android:id="@+id/paylasMesaj"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textColor="@color/metin"
+            android:textSize="16sp" />
+
+        <TextView
+            android:id="@+id/paylasBilgi"
+            style="@style/Aciklama"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp" />
+
+        <Button
+            android:id="@+id/paylas"
+            style="@style/AnaButon"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="@string/paylas" />
+
+        <Button
+            android:id="@+id/sil"
+            style="@style/SadeButon"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="@string/sil"
+            android:textColor="@color/cok_sicak" />
+    </LinearLayout>
+</ScrollView>

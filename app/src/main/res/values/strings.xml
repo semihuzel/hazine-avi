@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="uygulama_adi">Hazine Avı</string>
+    <string name="slogan">Kampüse hazine bırak, arkadaşların bulsun.</string>
+    <string name="hazine_birak">Hazine bırak</string>
+    <string name="kod_ekle">Kod ile ekle</string>
+    <string name="sekme_aranan">Aradıklarım (%1$d)</string>
+    <string name="sekme_birakilan">Bıraktıklarım (%1$d)</string>
+    <string name="bos_aranan">Henüz aradığın hazine yok. Bir arkadaşının QR kodunu okut ya da kodunu yapıştır.</string>
+    <string name="bos_birakilan">Henüz hazine bırakmadın. Kampüste bir yer seç ve ilkini bırak.</string>
+    <string name="satir_birakildi">Bırakıldı · %1$s</string>
+    <string name="satir_eklendi">Eklendi · %1$s</string>
+    <string name="satir_bulundu">Bulundu · %1$s</string>
+    <string name="etiket_bulundu">Bulundu</string>
+    <string name="etiket_araniyor">Aranıyor</string>
+    <string name="metre">%1$d m</string>
+    <string name="sunum_eki">" · sunum modu"</string>
+
+    <string name="qr_okut">QR kodu okut</string>
+    <string name="qr_ipucu">Arkadaşının ekranındaki QR kodu çerçeveye al</string>
+    <string name="kod_yapistir">Kodu yapıştır</string>
+    <string name="kod_yapistir_ipucu">HAZINE1. ile başlayan kod ya da link</string>
+    <string name="ekle">Ekle</string>
+    <string name="ornek_ekle">Örnek hazine ekle (sunum için)</string>
+    <string name="ornek_ipucu">Örnek: Kütüphane girişindeki çınar</string>
+    <string name="ornek_mesaj">Tebrikler, ilk hazineni buldun! Sıradaki hazineyi sen bırak.</string>
+    <string name="vazgec">Vazgeç</string>
+    <string name="kod_gecersiz">Kod okunamadı. Eksik ya da bozuk kopyalanmış olabilir.</string>
+    <string name="kendi_hazinen">Bu senin bıraktığın hazine.</string>
+    <string name="zaten_var">Bu hazine zaten listende.</string>
+
+    <string name="birak_baslik">Hazine bırak</string>
+    <string name="birak_aciklama">Hazineyi bırakmak istediğin yerde dur. Konumun kaydedilecek.</string>
+    <string name="konum_araniyor">Konum aranıyor</string>
+    <string name="konum_hazir">Konum hazır · ±%1$d m</string>
+    <string name="konum_zayif">Konum zayıf · ±%1$d m. Açık alanda biraz bekle.</string>
+    <string name="konum_kapali">Telefonun konum servisi kapalı. Ayarlardan aç.</string>
+    <string name="konum_izni_gerekli">Hazine için konum izni gerekli</string>
+    <string name="ipucu_etiket">İpucu</string>
+    <string name="ipucu_ipucu">Örn. kütüphane girişindeki çınarın altı</string>
+    <string name="ipucu_bos">Arkadaşın için bir ipucu yaz</string>
+    <string name="mesaj_etiket">Gizli mesaj</string>
+    <string name="mesaj_ipucu">Bulan kişi bunu görecek</string>
+    <string name="yaricap_etiket">Ne kadar yaklaşınca açılsın?</string>
+    <string name="yaricap_15">15 m</string>
+    <string name="yaricap_30">30 m</string>
+    <string name="yaricap_60">60 m</string>
+    <string name="birak_buton">Hazineyi buraya bırak</string>
+
+    <string name="paylas_baslik">Hazinen hazır</string>
+    <string name="paylas_aciklama">Arkadaşın QR kodu Hazine Avı\'nda ya da telefon kamerasıyla okutsun. Uygulaması yoksa hazine tarayıcıda açılır.</string>
+    <string name="paylas_bilgi">%1$s · %2$d m yaklaşınca açılır</string>
+    <string name="paylas">Linki paylaş</string>
+    <string name="paylas_metni">Kampüse senin için bir hazine bıraktım.\nİpucu: %1$s\n\nAçmak için: %2$s</string>
+    <string name="qr_hatasi">QR kod oluşturulamadı</string>
+    <string name="sil">Hazineyi sil</string>
+    <string name="sil_baslik">Hazine silinsin mi?</string>
+    <string name="sil_mesaj">Daha önce paylaştığın kodlar arkadaşlarının telefonunda çalışmaya devam eder.</string>
+    <string name="mesaj_yok">Gizli mesaj bırakılmamış.</string>
+
+    <string name="ipucu_kucuk">İPUCU</string>
+    <string name="bos_deger">–</string>
+    <string name="dogruluk">Konum doğruluğu ±%1$d m</string>
+    <string name="sunum_dogruluk">Simüle edilen konum</string>
+    <string name="pusula_yok">Bu telefonda pusula yok. Ok kuzeye göre yön gösterir.</string>
+    <string name="hazineyi_ac">Hazineyi aç</string>
+    <string name="buldun_baslik">Hazineyi buldun!</string>
+    <string name="bulunma">Bulundu · %1$s</string>
+    <string name="sunum_ac">Sunum modu</string>
+    <string name="sunum_kapat">Sunum modunu kapat</string>
+    <string name="sunum_bant">SUNUM MODU · konum simüle ediliyor</string>
+</resources>

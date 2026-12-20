@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="zemin">#F6F3EC</color>
+    <color name="yuzey">#FFFFFF</color>
+    <color name="metin">#1E2A22</color>
+    <color name="metin_soluk">#5C665F</color>
+    <color name="cizgi">#DCD6C8</color>
+    <color name="ana">#1F5C4A</color>
+    <color name="ana_koyu">#14402F</color>
+    <color name="altin">#A86B0C</color>
+    <!-- Radar renkleri: uzaktan yakına -->
+    <color name="soguk">#2F5F96</color>
+    <color name="ilik">#86701A</color>
+    <color name="sicak">#B5531A</color>
+    <color name="cok_sicak">#A8261E</color>
+    <color name="buldun">#1F7A55</color>
+</resources>

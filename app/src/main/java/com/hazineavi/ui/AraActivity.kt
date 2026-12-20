@@ -1,0 +1,227 @@
+package com.hazineavi.ui
+
+import android.animation.ValueAnimator
+import android.content.pm.PackageManager
+import android.location.Location
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.view.View
+import android.view.animation.OvershootInterpolator
+import android.widget.Button
+import android.widget.ImageView
+import android.widget.TextView
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AppCompatActivity
+import com.hazineavi.R
+import com.hazineavi.konum.Konum
+import com.hazineavi.konum.KonumTakipcisi
+import com.hazineavi.konum.Pusula
+import com.hazineavi.konum.Sicaklik
+import com.hazineavi.model.Hazine
+import com.hazineavi.veri.Veritabani
+import kotlin.math.max
+import kotlin.math.roundToInt
+
+/**
+ * Sıcak-soğuk radarı. Ok hazineyi gösterir, ekranın rengi yakınlığa göre değişir.
+ * Hazine alanına girilince gizli mesaj açılır.
+ */
+class AraActivity : AppCompatActivity() {
+
+    private lateinit var veritabani: Veritabani
+    private lateinit var hazine: Hazine
+    private lateinit var takipci: KonumTakipcisi
+    private lateinit var pusula: Pusula
+
+    private lateinit var kok: View
+    private lateinit var ok: ImageView
+    private lateinit var mesafeYazi: TextView
+    private lateinit var durumYazi: TextView
+    private lateinit var dogrulukYazi: TextView
+    private lateinit var acButon: Button
+    private lateinit var odul: View
+    private lateinit var sunumBant: View
+    private lateinit var sunumButon: Button
+
+    private var hedefYon: Float? = null
+    private var cihazYonu = 0f
+    private var okAcisi = 0f
+    private var sonSicaklik: Sicaklik? = null
+    private var arkaRenk = 0
+
+    private var sunumModu = false
+    private var sunumAdimi = 0
+    private val zamanlayici = Handler(Looper.getMainLooper())
+
+    private val izinIste =
+        registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { sonuc ->
+            if (sonuc.values.any { it }) konumuBaslat() else durumYazi.setText(R.string.konum_izni_gerekli)
+        }
+
+    /** Sınıfta GPS zayıf olduğu için: hazineye 320 m'den başlayıp yürüyormuş gibi yaklaşır. */
+    private val sunumAdimiIsi = object : Runnable {
+        override fun run() {
+            val kalan = max(SUNUM_BASLANGIC_M * (1 - sunumAdimi.toDouble() / SUNUM_ADIM), hazine.yaricapM * 0.4)
+            val (enlem, boylam) = Konum.hedef(hazine.enlem, hazine.boylam, 200.0, kalan)
+            konumGeldi(Location("sunum").apply {
+                latitude = enlem
+                longitude = boylam
+                accuracy = 5f
+                time = System.currentTimeMillis()
+            })
+            if (sunumAdimi < SUNUM_ADIM) {
+                sunumAdimi++
+                zamanlayici.postDelayed(this, 1200)
+            }
+        }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_ara)
+        veritabani = Veritabani(this)
+        val bulunan = veritabani.getir(intent.getLongExtra(AnaActivity.EK_HAZINE_ID, -1))
+        if (bulunan == null) {
+            finish()
+            return
+        }
+        hazine = bulunan
+
+        kok = findViewById(R.id.kok)
+        ok = findViewById(R.id.ok)
+        mesafeYazi = findViewById(R.id.mesafe)
+        durumYazi = findViewById(R.id.durum)
+        dogrulukYazi = findViewById(R.id.dogruluk)
+        acButon = findViewById(R.id.acButon)
+        odul = findViewById(R.id.odul)
+        sunumBant = findViewById(R.id.sunumBant)
+        sunumButon = findViewById(R.id.sunumButon)
+        findViewById<TextView>(R.id.araIpucu).text = hazine.ipucu
+
+        arkaRenk = getColor(R.color.soguk)
+        kok.setBackgroundColor(arkaRenk)
+
+        pusula = Pusula(this) { yon ->
+            cihazYonu = yon
+            okuDondur()
+        }
+        if (!pusula.mevcut) findViewById<View>(R.id.pusulaUyari).visibility = View.VISIBLE
+        takipci = KonumTakipcisi(this) { if (!sunumModu) konumGeldi(it) }
+
+        acButon.setOnClickListener { hazineyiAc() }
+        sunumButon.setOnClickListener { sunumModunuDegistir() }
+        if (hazine.bulundu) oduluGoster(animasyonlu = false)
+        if (!izinVar()) izinIste.launch(BirakActivity.KONUM_IZINLERI)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        pusula.baslat()
+        if (izinVar()) konumuBaslat()
+        if (sunumModu) zamanlayici.post(sunumAdimiIsi)
+    }
+
+    override fun onPause() {
+        pusula.durdur()
+        takipci.durdur()
+        zamanlayici.removeCallbacks(sunumAdimiIsi)
+        super.onPause()
+    }
+
+    override fun onDestroy() {
+        veritabani.close()
+        super.onDestroy()
+    }
+
+    private fun izinVar() =
+        BirakActivity.KONUM_IZINLERI.any { checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED }
+
+    private fun konumuBaslat() {
+        if (!takipci.acik) durumYazi.setText(R.string.konum_kapali)
+        takipci.baslat()
+    }
+
+    private fun konumGeldi(konum: Location) {
+        val mesafe = Konum.mesafe(konum.latitude, konum.longitude, hazine.enlem, hazine.boylam)
+        val sicaklik = Konum.sicaklik(mesafe, hazine.yaricapM)
+        hedefYon = Konum.yon(konum.latitude, konum.longitude, hazine.enlem, hazine.boylam).toFloat()
+
+        mesafeYazi.text = Konum.mesafeYaz(mesafe)
+        durumYazi.text = sicaklik.etiket
+        dogrulukYazi.text =
+            if (sunumModu) getString(R.string.sunum_dogruluk)
+            else getString(R.string.dogruluk, konum.accuracy.roundToInt())
+        acButon.visibility = if (sicaklik == Sicaklik.BULDUN && !hazine.bulundu) View.VISIBLE else View.GONE
+
+        val onceki = sonSicaklik
+        if (sicaklik != onceki) {
+            sonSicaklik = sicaklik
+            renkDegistir(sicaklik.renk(this))
+            // Isındıkça kısa titreşim: göz ekranda değilken de yön bulunur.
+            if (onceki != null && sicaklik > onceki) titret(60, 80, 60)
+        }
+        okuDondur()
+    }
+
+    private fun okuDondur() {
+        val yon = hedefYon ?: return
+        // Pusula yoksa ok kuzeye göre yön gösterir.
+        val hedef = if (pusula.mevcut) yon - cihazYonu else yon
+        okAcisi += Konum.aciFarki(hedef, okAcisi)
+        ok.animate().rotation(okAcisi).setDuration(150).start()
+    }
+
+    private fun renkDegistir(yeni: Int) {
+        ValueAnimator.ofArgb(arkaRenk, yeni).apply {
+            duration = 600
+            addUpdateListener { kok.setBackgroundColor(it.animatedValue as Int) }
+            start()
+        }
+        arkaRenk = yeni
+    }
+
+    private fun hazineyiAc() {
+        val zaman = System.currentTimeMillis()
+        veritabani.bulunduIsaretle(hazine.id, zaman, sunumModu)
+        hazine = hazine.copy(bulunma = zaman, sunumModu = sunumModu)
+        acButon.visibility = View.GONE
+        titret(120, 80, 120, 80, 400)
+        oduluGoster(animasyonlu = true)
+    }
+
+    private fun oduluGoster(animasyonlu: Boolean) {
+        val bulunma = hazine.bulunma ?: return
+        findViewById<TextView>(R.id.odulMesaj).text = hazine.mesaj.ifBlank { getString(R.string.mesaj_yok) }
+        val ek = if (hazine.sunumModu) getString(R.string.sunum_eki) else ""
+        findViewById<TextView>(R.id.odulZaman).text = getString(R.string.bulunma, tarihYaz(bulunma)) + ek
+        odul.visibility = View.VISIBLE
+        if (animasyonlu) {
+            odul.alpha = 0f
+            odul.scaleX = 0.6f
+            odul.scaleY = 0.6f
+            odul.animate().alpha(1f).scaleX(1f).scaleY(1f)
+                .setInterpolator(OvershootInterpolator()).setDuration(450).start()
+        }
+    }
+
+    private fun sunumModunuDegistir() {
+        sunumModu = !sunumModu
+        sunumBant.visibility = if (sunumModu) View.VISIBLE else View.GONE
+        sunumButon.setText(if (sunumModu) R.string.sunum_kapat else R.string.sunum_ac)
+        zamanlayici.removeCallbacks(sunumAdimiIsi)
+        sonSicaklik = null
+        if (sunumModu) {
+            sunumAdimi = 0
+            zamanlayici.post(sunumAdimiIsi)
+        } else {
+            mesafeYazi.setText(R.string.bos_deger)
+            durumYazi.setText(R.string.konum_araniyor)
+        }
+    }
+
+    companion object {
+        private const val SUNUM_BASLANGIC_M = 320.0
+        private const val SUNUM_ADIM = 20
+    }
+}
