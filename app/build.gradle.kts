@@ -30,6 +30,11 @@ dependencies {
     implementation("androidx.activity:activity-ktx:1.9.3")
     implementation("androidx.recyclerview:recyclerview:1.3.2")
 
+    // Kamerada sandık (kamera önizlemesi)
+    implementation("androidx.camera:camera-camera2:1.4.1")
+    implementation("androidx.camera:camera-lifecycle:1.4.1")
+    implementation("androidx.camera:camera-view:1.4.1")
+
     // Harita (OpenStreetMap, API anahtarı gerekmez)
     implementation("org.osmdroid:osmdroid-android:6.1.20")
 

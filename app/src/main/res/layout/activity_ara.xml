@@ -1,5 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#000000">
+
+    <!-- Kamerada sandık: kamera görüntüsü ve üstündeki sandık çizimi -->
+    <androidx.camera.view.PreviewView
+        android:id="@+id/kameraOnizleme"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone" />
+
+    <com.hazineavi.ui.ArSandikView
+        android:id="@+id/arSandik"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@string/ar_sandik"
+        android:visibility="gone" />
+
+<LinearLayout
     android:id="@+id/kok"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -140,6 +159,15 @@
         android:visibility="gone" />
 
     <Button
+        android:id="@+id/kameraButon"
+        style="@style/SadeButon"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="@string/kamerada_ara"
+        android:textColor="#FFFFFF" />
+
+    <Button
         android:id="@+id/sesButon"
         style="@style/SadeButon"
         android:layout_width="match_parent"
@@ -156,3 +184,4 @@
         android:text="@string/sunum_ac"
         android:textColor="#FFFFFF" />
 </LinearLayout>
+</FrameLayout>

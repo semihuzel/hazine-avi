@@ -1,4 +1,5 @@
 import * as H from "./hazine.js";
+import { acilisOynat, gommeOynat, arCiz } from "./sandik.js";
 
 const ANAHTAR = "hazine-avi";
 const SITE = location.origin + location.pathname;
@@ -132,6 +133,23 @@ function bip() {
   o.stop(t + 0.07);
 }
 
+function melodi(notalar) {
+  if (!sesBaglami || sesBaglami.state !== "running") return;
+  notalar.forEach((f, i) => {
+    const t = sesBaglami.currentTime + i * 0.12, o = sesBaglami.createOscillator(), g = sesBaglami.createGain();
+    o.type = "triangle";
+    o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.25, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.35);
+    o.connect(g).connect(sesBaglami.destination);
+    o.start(t);
+    o.stop(t + 0.4);
+  });
+}
+// Bırakma ekranındaki ilk dokunuş sesi açar (gömme melodisi için).
+$("birakAc").addEventListener("click", () => { try { sesBaglami ??= new AudioContext(); sesBaglami.resume(); } catch { /* ses yok */ } });
+
 // --- Konum ---
 const KONUM_HATALARI = {
   1: "Konum izni verilmedi. Tarayıcı ayarından izin ver.",
@@ -179,7 +197,9 @@ $("birakAc").onclick = () => {
     };
     hazineler.push(h);
     kaydet();
-    paylasGoster(h);
+    $("birakButon").disabled = true;
+    melodi([523, 392, 262]);
+    gommeOynat().then(() => paylasGoster(h));
   };
 };
 $("ipucu").oninput = () => ($("ipucuHata").textContent = "");
@@ -288,6 +308,7 @@ $("qrOkut").onclick = async () => {
 function araGoster(h) {
   let hedefYon = null, cihazYonu = null, okAci = 0, son = null, sunum = false, adim = 0, sunumSayac = 0;
   let sonMesafe = null, sesAcik = true, bipSayac = 0;
+  let kameraYonu = null, sonAd = null, arAkis = null, arKare = 0, arSandik = null;
   // Tarayıcılar sesi ancak bir dokunuştan sonra açar; link ile gelindiyse düğmeye basılır.
   try { sesBaglami ??= new AudioContext(); sesBaglami.resume(); } catch { /* ses yok */ }
   const sesYazisi = () => ($("sesButon").textContent = !sesAcik ? "Ses: kapalı"
@@ -339,6 +360,7 @@ function araGoster(h) {
     $("dogruluk").textContent = sunum ? "Simüle edilen konum"
       : `Konum doğruluğu ±${Math.round(k.accuracy)} m${cihazYonu == null ? " · ok kuzeye göre" : ""}`;
     $("acButon").hidden = !(s === H.SICAKLIK.BULDUN && !h.bulunma);
+    sonAd = Object.keys(H.SICAKLIK).find((a) => H.SICAKLIK[a] === s);
     if (s !== son) {
       if (son && s.sira > son.sira) titret(60, 80, 60);
       son = s;
@@ -351,6 +373,8 @@ function araGoster(h) {
   function yonGeldi(e) {
     const yonDeger = e.webkitCompassHeading ?? (e.absolute && e.alpha != null ? 360 - e.alpha : null);
     if (yonDeger == null) return;
+    // Kamera görünümü için: telefonun arkasının (kameranın) baktığı yön.
+    kameraYonu = e.webkitCompassHeading ?? H.kameraYonu(e.alpha, e.beta, e.gamma);
     cihazYonu = yonDeger;
     okuDondur();
   }
@@ -385,16 +409,62 @@ function araGoster(h) {
     else { sonMesafe = null; $("mesafe").textContent = "–"; $("durum").textContent = "Konum aranıyor"; }
   };
 
-  $("acButon").onclick = () => {
+  $("acButon").onclick = async () => {
+    if (h.bulunma) return;
     const once = H.istatistik(hazineler).rozetler;
     h.bulunma = Date.now();
     h.sunum = sunum;
     kaydet();
     $("acButon").hidden = true;
     titret(120, 80, 120, 80, 400);
+    melodi([523, 659, 784, 1047]);
+    await acilisOynat();
     odulGoster(h, true);
     const yeni = H.ROZETLER.filter((r) => H.istatistik(hazineler).rozetler.has(r.ad) && !once.has(r.ad));
     $("odulRozet").textContent = yeni.length ? `Yeni rozet: ${yeni.map((r) => r.baslik).join(", ")}` : "";
+  };
+
+  // --- Kamerada sandık ---
+  const tuval = $("arTuval");
+  function arDongu(simdi) {
+    const oran = Math.min(devicePixelRatio || 1, 2), W = tuval.clientWidth, Y = tuval.clientHeight;
+    if (tuval.width !== Math.round(W * oran)) { tuval.width = Math.round(W * oran); tuval.height = Math.round(Y * oran); }
+    const c = tuval.getContext("2d");
+    c.setTransform(oran, 0, 0, oran, 0, 0);
+    const yonFarki = hedefYon == null || kameraYonu == null ? null : H.aciFarki(hedefYon, kameraYonu);
+    arSandik = h.bulunma ? null
+      : arCiz(c, W, Y, { yonFarki, mesafe: sonMesafe, yaricap: h.yaricap, sicaklik: sonAd, zaman: simdi / 1000 });
+    if (h.bulunma) c.clearRect(0, 0, W, Y);
+    arKare = requestAnimationFrame(arDongu);
+  }
+  function arKapat() {
+    cancelAnimationFrame(arKare);
+    arAkis?.getTracks().forEach((t) => t.stop());
+    arAkis = null;
+    $("arKatman").hidden = true;
+    $("ara").classList.remove("ar");
+    $("kameraButon").textContent = "Kamerada ara";
+  }
+  $("kameraButon").textContent = "Kamerada ara";
+  $("kameraButon").onclick = async () => {
+    if (arAkis) { arKapat(); return; }
+    try {
+      arAkis = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
+    } catch {
+      $("dogruluk").textContent = "Kamera açılamadı. Tarayıcıya kamera izni ver.";
+      return;
+    }
+    $("arVideo").srcObject = arAkis;
+    $("arKatman").hidden = false;
+    $("ara").classList.add("ar");
+    $("kameraButon").textContent = "Kamerayı kapat";
+    if (kameraYonu == null) $("dogruluk").textContent = "Pusula yok: sandık ortada gösterilir";
+    arKare = requestAnimationFrame(arDongu);
+  };
+  tuval.onclick = (e) => {
+    if (!arSandik || sonAd !== "BULDUN" || h.bulunma) return;
+    const r = tuval.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+    if (Math.abs(x - arSandik.x) < arSandik.w * 0.6 && y > arSandik.y - arSandik.w * 0.9 && y < arSandik.y + 10) $("acButon").click();
   };
 
   ekran("ara", () => {
@@ -402,6 +472,7 @@ function araGoster(h) {
     clearInterval(sunumSayac);
     clearTimeout(pusulaBekle);
     clearTimeout(bipSayac);
+    arKapat();
     removeEventListener(olay, yonGeldi);
     document.querySelector('meta[name="theme-color"]').content = "#14402F";
     document.body.style.removeProperty("--radar");

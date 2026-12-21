@@ -88,4 +88,9 @@
     <string name="harita_birakildi">Bırakıldı · %1$s</string>
     <string name="harita_bulundu">Bulundu · %1$s</string>
     <string name="sunum_bant">SUNUM MODU · konum simüle ediliyor</string>
+    <string name="kamerada_ara">Kamerada ara</string>
+    <string name="kamerayi_kapat">Kamerayı kapat</string>
+    <string name="kamera_izni_gerekli">Kamerada aramak için kamera izni gerekiyor.</string>
+    <string name="kamera_acilamadi">Kamera açılamadı.</string>
+    <string name="ar_sandik">Kamerada hazine sandığı. Hazine alanındayken dokununca açılır.</string>
 </resources>

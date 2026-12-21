@@ -1,6 +1,8 @@
 package com.hazineavi.ui
 
+import android.Manifest
 import android.animation.ValueAnimator
+import android.graphics.Color
 import android.content.pm.PackageManager
 import android.media.AudioManager
 import android.media.ToneGenerator
@@ -16,6 +18,10 @@ import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.camera.core.CameraSelector
+import androidx.camera.core.Preview
+import androidx.camera.lifecycle.ProcessCameraProvider
+import androidx.camera.view.PreviewView
 import com.hazineavi.R
 import com.hazineavi.konum.Konum
 import com.hazineavi.konum.KonumTakipcisi
@@ -23,6 +29,7 @@ import com.hazineavi.konum.Pusula
 import com.hazineavi.konum.Sicaklik
 import com.hazineavi.model.Hazine
 import com.hazineavi.oyun.Oyun
+import com.hazineavi.oyun.Rozet
 import com.hazineavi.veri.Veritabani
 import kotlin.math.max
 import kotlin.math.roundToInt
@@ -48,6 +55,12 @@ class AraActivity : AppCompatActivity() {
     private lateinit var sunumBant: View
     private lateinit var sunumButon: Button
     private lateinit var sesButon: Button
+    private lateinit var kameraButon: Button
+    private lateinit var onizleme: PreviewView
+    private lateinit var arSandik: ArSandikView
+    private var kameraSaglayici: ProcessCameraProvider? = null
+    private var arModu = false
+    private var kameraYonu: Float? = null
 
     private var hedefYon: Float? = null
     private var cihazYonu = 0f
@@ -74,6 +87,11 @@ class AraActivity : AppCompatActivity() {
             zamanlayici.postDelayed(this, Konum.bipAraligi(mesafe, hazine.yaricapM))
         }
     }
+
+    private val kameraIzniIste =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { verildi ->
+            if (verildi) kamerayiAc() else kisaMesaj(R.string.kamera_izni_gerekli)
+        }
 
     private val izinIste =
         registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { sonuc ->
@@ -124,13 +142,27 @@ class AraActivity : AppCompatActivity() {
             sesButon.setText(if (sesAcik) R.string.ses_acik else R.string.ses_kapali)
         }
         findViewById<TextView>(R.id.araIpucu).text = hazine.ipucu
+        kameraButon = findViewById(R.id.kameraButon)
+        onizleme = findViewById(R.id.kameraOnizleme)
+        arSandik = findViewById(R.id.arSandik)
+        arSandik.yaricap = hazine.yaricapM
+        arSandik.sandigaDokunuldu = { if (!hazine.bulundu) hazineyiAc() }
+        kameraButon.setOnClickListener {
+            when {
+                arModu -> kamerayiKapat()
+                checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED -> kamerayiAc()
+                else -> kameraIzniIste.launch(Manifest.permission.CAMERA)
+            }
+        }
 
         arkaRenk = getColor(R.color.soguk)
         kok.setBackgroundColor(arkaRenk)
 
-        pusula = Pusula(this) { yon ->
+        pusula = Pusula(this) { yon, kamera ->
             cihazYonu = yon
+            kameraYonu = kamera
             okuDondur()
+            arGuncelle()
         }
         if (!pusula.mevcut) findViewById<View>(R.id.pusulaUyari).visibility = View.VISIBLE
         takipci = KonumTakipcisi(this) { if (!sunumModu) konumGeldi(it) }
@@ -182,6 +214,8 @@ class AraActivity : AppCompatActivity() {
         val sicaklik = Konum.sicaklik(mesafe, hazine.yaricapM)
         hedefYon = Konum.yon(konum.latitude, konum.longitude, hazine.enlem, hazine.boylam).toFloat()
         sonMesafe = mesafe
+        arSandik.sicaklik = sicaklik
+        arSandik.mesafe = mesafe
 
         mesafeYazi.text = Konum.mesafeYaz(mesafe)
         durumYazi.text = sicaklik.etiket
@@ -198,6 +232,59 @@ class AraActivity : AppCompatActivity() {
             if (onceki != null && sicaklik > onceki) titret(60, 80, 60)
         }
         okuDondur()
+        arGuncelle()
+    }
+
+    private fun arGuncelle() {
+        val yon = hedefYon
+        val kamera = kameraYonu
+        arSandik.yonFarki = if (yon == null || kamera == null || !pusula.mevcut) null else Konum.aciFarki(yon, kamera)
+    }
+
+    private fun kamerayiAc() {
+        val gelecek = ProcessCameraProvider.getInstance(this)
+        gelecek.addListener({
+            val saglayici = try {
+                gelecek.get()
+            } catch (e: Exception) {
+                kisaMesaj(R.string.kamera_acilamadi)
+                return@addListener
+            }
+            kameraSaglayici = saglayici
+            val onizlemeKullanimi = Preview.Builder().build().also { it.setSurfaceProvider(onizleme.surfaceProvider) }
+            try {
+                saglayici.unbindAll()
+                saglayici.bindToLifecycle(this, CameraSelector.DEFAULT_BACK_CAMERA, onizlemeKullanimi)
+            } catch (e: Exception) {
+                kisaMesaj(R.string.kamera_acilamadi)
+                return@addListener
+            }
+            arModu = true
+            onizleme.visibility = View.VISIBLE
+            arSandik.visibility = View.VISIBLE
+            arSandik.invalidate()
+            ok.visibility = View.GONE
+            kok.setBackgroundColor(Color.TRANSPARENT)
+            golgeler(true)
+            kameraButon.setText(R.string.kamerayi_kapat)
+        }, mainExecutor)
+    }
+
+    private fun kamerayiKapat() {
+        kameraSaglayici?.unbindAll()
+        arModu = false
+        onizleme.visibility = View.GONE
+        arSandik.visibility = View.GONE
+        ok.visibility = View.VISIBLE
+        kok.setBackgroundColor(arkaRenk)
+        golgeler(false)
+        kameraButon.setText(R.string.kamerada_ara)
+    }
+
+    /** Kamera görüntüsü üstünde yazıların okunması için gölge. */
+    private fun golgeler(acik: Boolean) {
+        val yazilar = listOf(R.id.araIpucu, R.id.mesafe, R.id.durum, R.id.dogruluk, R.id.kameraButon, R.id.sesButon, R.id.sunumButon)
+        for (id in yazilar) findViewById<TextView>(id).setShadowLayer(if (acik) 6f else 0f, 0f, 2f, Color.argb(180, 0, 0, 0))
     }
 
     private fun okuDondur() {
@@ -211,20 +298,28 @@ class AraActivity : AppCompatActivity() {
     private fun renkDegistir(yeni: Int) {
         ValueAnimator.ofArgb(arkaRenk, yeni).apply {
             duration = 600
-            addUpdateListener { kok.setBackgroundColor(it.animatedValue as Int) }
+            addUpdateListener { if (!arModu) kok.setBackgroundColor(it.animatedValue as Int) }
             start()
         }
         arkaRenk = yeni
     }
 
     private fun hazineyiAc() {
+        if (hazine.bulundu) return
         val zaman = System.currentTimeMillis()
         val once = veritabani.tum()
         veritabani.bulunduIsaretle(hazine.id, zaman, sunumModu)
         val yeni = Oyun.yeniRozetler(once, veritabani.tum())
         hazine = hazine.copy(bulunma = zaman, sunumModu = sunumModu)
         acButon.visibility = View.GONE
+        arSandik.gizli = true
         titret(120, 80, 120, 80, 400)
+        ses?.startTone(ToneGenerator.TONE_PROP_ACK, 400)
+        SandikAnimasyonu.oynat(this, SandikAnimasyonu.Tur.ACILIS) { acilisBitti(yeni) }
+    }
+
+    private fun acilisBitti(yeni: Set<Rozet>) {
+        if (isFinishing) return
         oduluGoster(animasyonlu = true)
         if (yeni.isNotEmpty()) {
             AlertDialog.Builder(this)

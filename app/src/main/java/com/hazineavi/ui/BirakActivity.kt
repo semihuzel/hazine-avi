@@ -5,6 +5,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.location.Location
 import android.os.Bundle
+import android.view.inputmethod.InputMethodManager
 import android.widget.Button
 import android.widget.EditText
 import android.widget.RadioGroup
@@ -101,8 +102,15 @@ class BirakActivity : AppCompatActivity() {
         val veritabani = Veritabani(this)
         val id = veritabani.ekle(hazine)
         veritabani.close()
-        startActivity(Intent(this, PaylasActivity::class.java).putExtra(AnaActivity.EK_HAZINE_ID, id))
-        finish()
+        birakButon.isEnabled = false
+        // Klavye animasyonun üstünü kapatmasın
+        currentFocus?.clearFocus()
+        getSystemService(InputMethodManager::class.java)?.hideSoftInputFromWindow(window.decorView.windowToken, 0)
+        titret(40, 60, 120)
+        SandikAnimasyonu.oynat(this, SandikAnimasyonu.Tur.GOMME) {
+            startActivity(Intent(this, PaylasActivity::class.java).putExtra(AnaActivity.EK_HAZINE_ID, id))
+            finish()
+        }
     }
 
     companion object {

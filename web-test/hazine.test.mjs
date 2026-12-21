@@ -53,3 +53,10 @@ test("bip aralığı ve rozetler Android ile aynı", () => {
   assert.ok(H.istatistik([1, 2, 3].map(() => ({ tur: "BIRAKILAN" })), () => 12).rozetler.has("COMERT"));
   assert.equal(H.sureYaz(75000), "1 dk 15 sn");
 });
+
+test("kamera yönü: dik tutulan telefon", () => {
+  // Dik telefon (beta 90): alpha 0 iken kamera kuzeye, alpha 90 iken batıya bakar.
+  assert.ok(Math.abs(H.aciFarki(H.kameraYonu(0, 90, 0), 0)) < 1e-6);
+  assert.ok(Math.abs(H.kameraYonu(90, 90, 0) - 270) < 1e-6);
+  assert.equal(H.kameraYonu(30, 0, 0), null); // ekran yukarı, kamera yere
+});

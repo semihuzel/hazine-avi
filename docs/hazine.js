@@ -157,6 +157,19 @@ export function kodCoz(metin, simdi = Date.now()) {
 
 // --- Geiger sesi ve rozetler (Konum.kt ve Oyun.kt ile aynı kurallar) ---
 
+/**
+ * Telefonun arka kamerasının baktığı pusula yönü (derece). deviceorientation açılarından
+ * (alpha, beta, gamma) cihazın -z ekseninin doğu ve kuzey bileşenleri hesaplanır.
+ */
+export function kameraYonu(alpha, beta, gamma) {
+  if (alpha == null || beta == null || gamma == null) return null;
+  const r = Math.PI / 180, a = alpha * r, b = beta * r, g = gamma * r;
+  const x = Math.cos(a) * Math.sin(g) + Math.sin(a) * Math.sin(b) * Math.cos(g);
+  const y = Math.sin(a) * Math.sin(g) - Math.cos(a) * Math.sin(b) * Math.cos(g);
+  if (Math.hypot(x, y) < 0.2) return null; // telefon yere bakıyor
+  return ((Math.atan2(-x, -y) / r) + 360) % 360;
+}
+
 export function bipAraligi(metre, yaricap) {
   if (metre <= yaricap) return 120;
   const oran = Math.min(1, Math.max(0, (metre - yaricap) / (400 - yaricap)));

@@ -43,6 +43,24 @@ h3 { margin: 28px 0 4px; font-size: 1.1rem; }
 #harita { display: flex; flex-direction: column; padding-bottom: 0; }
 #haritaAlan { flex: 1; min-height: 360px; margin: 14px -20px 0; }
 #odulRozet { margin-top: 10px; font-weight: 700; color: #A86B0C; }
+
+/* Kamerada sandık */
+#arKatman { position: fixed; inset: 0; z-index: 0; background: #000; }
+#arVideo, #arTuval { position: absolute; inset: 0; width: 100%; height: 100%; }
+#arVideo { object-fit: cover; }
+#ara.ar { background: transparent !important; }
+#ara.ar > :not(#arKatman) { position: relative; z-index: 1; }
+#ara.ar #ok { display: none; }
+#ara.ar .radar { pointer-events: none; justify-content: flex-start; }
+#ara.ar .radar #pusulaButon { pointer-events: auto; }
+#ara.ar #mesafe { font-size: 2.6rem; }
+#ara.ar :is(h2, p, button.sade) { text-shadow: 0 1px 3px rgba(0,0,0,.7); }
+#kameraButon { margin-top: 4px; }
+
+/* Bırakma ve bulma animasyonları */
+.animasyonTuval { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 50; }
+.animasyonYazi { position: fixed; left: 0; right: 0; bottom: 22vh; z-index: 51; margin: 0; text-align: center;
+  color: #FFF3C4; font-size: 1.6rem; font-weight: 800; pointer-events: none; }
 #odulRozet:empty { display: none; }
 .sekmeler { display: grid; grid-template-columns: 1fr 1fr; margin-top: 24px; border-bottom: 1px solid var(--cizgi); }
 .sekmeler button { border-radius: 0; color: var(--soluk); border-bottom: 3px solid transparent; margin-bottom: -1px; }
