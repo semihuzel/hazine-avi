@@ -52,6 +52,12 @@ class AnaActivity : AppCompatActivity() {
             startActivity(Intent(this, BirakActivity::class.java))
         }
         findViewById<Button>(R.id.kodEkle).setOnClickListener { kodEklemeSor() }
+        findViewById<Button>(R.id.istatistik).setOnClickListener {
+            startActivity(Intent(this, IstatistikActivity::class.java))
+        }
+        findViewById<Button>(R.id.harita).setOnClickListener {
+            startActivity(Intent(this, HaritaActivity::class.java))
+        }
     }
 
     override fun onResume() {

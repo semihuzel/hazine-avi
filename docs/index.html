@@ -7,6 +7,7 @@
 <meta name="description" content="Kampüse sanal hazine bırak, arkadaşların sıcak-soğuk radarıyla bulsun.">
 <meta name="theme-color" content="#14402F">
 <link rel="icon" href="ikon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="lib/leaflet/leaflet.css">
 <link rel="stylesheet" href="stil.css">
 </head>
 <body>
@@ -17,6 +18,10 @@
     <div class="ikili">
       <button class="ana" id="birakAc">Hazine bırak</button>
       <button class="cizgili" id="kodEkleAc">Kod ile ekle</button>
+    </div>
+    <div class="ikili ince">
+      <button class="sade" id="istatistikAc">İstatistikler</button>
+      <button class="sade" id="haritaAc">Harita</button>
     </div>
     <div class="sekmeler" role="tablist">
       <button role="tab" id="sekmeAranan" aria-selected="true"></button>
@@ -63,6 +68,26 @@
     <button class="sade kirmizi" id="silButon">Hazineyi sil</button>
   </section>
 
+  <section id="istatistik" hidden>
+    <button class="geri" data-geri>‹ Geri</button>
+    <h2>İstatistikler</h2>
+    <dl class="sayilar">
+      <div><dd id="sBulunan"></dd><dt>Bulunan</dt></div>
+      <div><dd id="sBirakilan"></dd><dt>Bırakılan</dt></div>
+      <div><dd id="sHizli"></dd><dt>En hızlı bulma</dt></div>
+    </dl>
+    <p id="sSunum" class="soluk"></p>
+    <h3 id="rozetBaslik"></h3>
+    <ul id="rozetListe"></ul>
+  </section>
+
+  <section id="harita" hidden>
+    <button class="geri" data-geri>‹ Geri</button>
+    <h2>Harita</h2>
+    <p id="haritaBilgi" class="soluk"></p>
+    <div id="haritaAlan" role="region" aria-label="Hazine haritası"></div>
+  </section>
+
   <section id="ara" hidden>
     <button class="geri beyaz" data-geri>‹ Geri</button>
     <p class="kucuk">İPUCU</p>
@@ -79,9 +104,13 @@
       <p class="odulBaslik">Hazineyi buldun!</p>
       <p id="odulMesaj"></p>
       <p id="odulZaman" class="soluk"></p>
+      <p id="odulRozet"></p>
     </div>
     <button class="beyazButon" id="acButon" hidden>Hazineyi aç</button>
-    <button class="sade beyaz" id="sunumButon">Sunum modu</button>
+    <div class="ikili ince">
+      <button class="sade beyaz" id="sesButon">Ses: açık</button>
+      <button class="sade beyaz" id="sunumButon">Sunum modu</button>
+    </div>
   </section>
 </main>
 
@@ -104,6 +133,7 @@
 
 <script src="lib/qrcode.js"></script>
 <script src="lib/jsQR.js"></script>
+<script src="lib/leaflet/leaflet.js"></script>
 <script type="module" src="uygulama.js"></script>
 </body>
 </html>

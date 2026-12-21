@@ -56,6 +56,8 @@ class Veritabani(context: Context) : SQLiteOpenHelper(context, "hazineavi.db", n
         tur.name
     )
 
+    fun tum(): List<Hazine> = sorgula("SELECT * FROM hazine ORDER BY olusturma")
+
     fun getir(id: Long): Hazine? = sorgula("SELECT * FROM hazine WHERE id = ?", id.toString()).firstOrNull()
 
     fun bul(kod: String): Hazine? = sorgula("SELECT * FROM hazine WHERE kod = ?", kod).firstOrNull()

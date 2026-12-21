@@ -7,6 +7,7 @@ import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.pow
 import kotlin.math.roundToInt
+import kotlin.math.roundToLong
 import kotlin.math.sin
 import kotlin.math.sqrt
 
@@ -64,6 +65,16 @@ object Konum {
         mesafeM <= 150 -> Sicaklik.SICAK
         mesafeM <= 400 -> Sicaklik.ILIK
         else -> Sicaklik.SOGUK
+    }
+
+    /**
+     * Geiger sesi: iki bip arası süre (ms). 400 m ve ötesinde yaklaşık 2 saniye,
+     * hazine alanına girince 120 ms. Karekök, son metrelerde değişimi belirginleştirir.
+     */
+    fun bipAraligi(mesafeM: Double, yaricapM: Int): Long {
+        if (mesafeM <= yaricapM) return 120
+        val oran = ((mesafeM - yaricapM) / (400.0 - yaricapM)).coerceIn(0.0, 1.0)
+        return (150 + 1650 * sqrt(oran)).roundToLong()
     }
 
     /** 42 -> "42 m", 1250 -> "1,3 km" */

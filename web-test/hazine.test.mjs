@@ -35,3 +35,21 @@ test("konum hesapları", () => {
   assert.equal(H.mesafeYaz(1250), "1,3 km");
   assert.equal(H.aciFarki(10, 350), 20);
 });
+
+test("bip aralığı ve rozetler Android ile aynı", () => {
+  assert.equal(H.bipAraligi(1000, 30), 1800);
+  assert.equal(H.bipAraligi(10, 30), 120);
+  assert.ok(H.bipAraligi(150, 30) > H.bipAraligi(40, 30));
+  const s = (x) => x; // test saati: zaman damgası doğrudan saat
+  const a = (olusturma, bulunma, enlem = 41.6366) => ({ tur: "ARANAN", olusturma, bulunma, enlem, boylam: 32.3375 });
+  assert.deepEqual([...H.istatistik([], s).rozetler], []);
+  const i = H.istatistik([a(0, 300000), a(0, null)], () => 12);
+  assert.deepEqual([...i.rozetler].sort(), ["ILK_HAZINE", "SIMSEK"]);
+  assert.equal(i.enHizli, 300000);
+  assert.ok(H.istatistik([a(0, 7200000)], () => 23).rozetler.has("GECE_KUSU"));
+  const uzak = H.hedef(41.6366, 32.3375, 0, 600)[0];
+  const r = H.istatistik([...Array(4)].map(() => a(0, 3600000)).concat(a(0, 3600000, uzak)), () => 12).rozetler;
+  assert.ok(r.has("KASIF") && r.has("HAZINE_AVCISI"));
+  assert.ok(H.istatistik([1, 2, 3].map(() => ({ tur: "BIRAKILAN" })), () => 12).rozetler.has("COMERT"));
+  assert.equal(H.sureYaz(75000), "1 dk 15 sn");
+});

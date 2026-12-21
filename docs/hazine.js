@@ -154,3 +154,48 @@ export function kodCoz(metin, simdi = Date.now()) {
     return null;
   }
 }
+
+// --- Geiger sesi ve rozetler (Konum.kt ve Oyun.kt ile aynı kurallar) ---
+
+export function bipAraligi(metre, yaricap) {
+  if (metre <= yaricap) return 120;
+  const oran = Math.min(1, Math.max(0, (metre - yaricap) / (400 - yaricap)));
+  return Math.round(150 + 1650 * Math.sqrt(oran));
+}
+
+export const ROZETLER = [
+  { ad: "ILK_HAZINE", baslik: "İlk hazine", aciklama: "Bir hazine bul" },
+  { ad: "HAZINE_AVCISI", baslik: "Hazine avcısı", aciklama: "5 hazine bul" },
+  { ad: "COMERT", baslik: "Cömert", aciklama: "3 hazine bırak" },
+  { ad: "SIMSEK", baslik: "Şimşek", aciklama: "Bir hazineyi ekledikten sonra 10 dakika içinde bul" },
+  { ad: "GECE_KUSU", baslik: "Gece kuşu", aciklama: "Saat 22.00 ile 05.00 arasında bir hazine bul" },
+  { ad: "KASIF", baslik: "Kaşif", aciklama: "Birbirinden en az 500 m uzak iki hazine bul" },
+];
+
+/** saat: zaman damgasından yerel saati veren fonksiyon (testte sabitlenir). */
+export function istatistik(hazineler, saat = (t) => new Date(t).getHours()) {
+  const aranan = hazineler.filter((h) => h.tur === "ARANAN");
+  const bulunan = aranan.filter((h) => h.bulunma);
+  const birakilan = hazineler.filter((h) => h.tur === "BIRAKILAN").length;
+  const sureler = bulunan.map((h) => h.bulunma - h.olusturma);
+  const uzak = bulunan.some((a, i) => bulunan.slice(i + 1).some((b) => mesafe(a.enlem, a.boylam, b.enlem, b.boylam) >= 500));
+  const rozetler = new Set();
+  if (bulunan.length) rozetler.add("ILK_HAZINE");
+  if (bulunan.length >= 5) rozetler.add("HAZINE_AVCISI");
+  if (birakilan >= 3) rozetler.add("COMERT");
+  if (sureler.some((s) => s <= 600000)) rozetler.add("SIMSEK");
+  if (bulunan.some((h) => { const s = saat(h.bulunma); return s >= 22 || s < 5; })) rozetler.add("GECE_KUSU");
+  if (uzak) rozetler.add("KASIF");
+  return {
+    bulunan: bulunan.length, aranan: aranan.length, birakilan,
+    sunumdaBulunan: bulunan.filter((h) => h.sunum).length,
+    enHizli: sureler.length ? Math.min(...sureler) : null, rozetler,
+  };
+}
+
+export function sureYaz(ms) {
+  const sn = Math.floor(ms / 1000);
+  if (sn < 60) return `${sn} sn`;
+  if (sn < 3600) return `${Math.floor(sn / 60)} dk ${sn % 60} sn`;
+  return `${Math.floor(sn / 3600)} sa ${Math.floor((sn % 3600) / 60)} dk`;
+}

@@ -30,6 +30,9 @@ dependencies {
     implementation("androidx.activity:activity-ktx:1.9.3")
     implementation("androidx.recyclerview:recyclerview:1.3.2")
 
+    // Harita (OpenStreetMap, API anahtarı gerekmez)
+    implementation("org.osmdroid:osmdroid-android:6.1.20")
+
     // QR kod üretme ve okuma
     implementation("com.journeyapps:zxing-android-embedded:4.3.0")
 

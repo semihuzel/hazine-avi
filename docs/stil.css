@@ -25,6 +25,25 @@ button { font: inherit; cursor: pointer; border: 0; background: none; color: var
 :focus-visible { outline: 3px solid #4A9C82; outline-offset: 2px; }
 .ikili { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 24px; }
 .ikili .ana { margin: 0; }
+.ikili.ince { margin-top: 4px; gap: 0; }
+.ikili.ince button { min-height: 48px; }
+.sayilar { display: grid; grid-template-columns: repeat(3, 1fr); margin: 20px 0 0; }
+.sayilar dd { margin: 0; font-size: 1.6rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.sayilar dt { color: var(--soluk); font-size: .875rem; }
+#sSunum { margin-top: 10px; font-size: .9rem; }
+h3 { margin: 28px 0 4px; font-size: 1.1rem; }
+#rozetListe li { display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 8px 0; border-bottom: 1px solid var(--cizgi); }
+.rozetIsaret { flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 1.1rem; background: #B9B3A6; }
+.kazanildi .rozetIsaret { background: #1F7A55; }
+.rozetMetin { flex: 1; }
+.rozetMetin b { display: block; }
+.rozetMetin small { color: var(--soluk); }
+.rozetDurum { font-size: .8rem; font-weight: 700; color: var(--soluk); }
+.kazanildi .rozetDurum { color: #1F7A55; }
+#harita { display: flex; flex-direction: column; padding-bottom: 0; }
+#haritaAlan { flex: 1; min-height: 360px; margin: 14px -20px 0; }
+#odulRozet { margin-top: 10px; font-weight: 700; color: #A86B0C; }
+#odulRozet:empty { display: none; }
 .sekmeler { display: grid; grid-template-columns: 1fr 1fr; margin-top: 24px; border-bottom: 1px solid var(--cizgi); }
 .sekmeler button { border-radius: 0; color: var(--soluk); border-bottom: 3px solid transparent; margin-bottom: -1px; }
 .sekmeler [aria-selected="true"] { color: var(--ana); border-bottom-color: var(--ana); font-weight: 600; }

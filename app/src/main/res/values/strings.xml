@@ -68,5 +68,24 @@
     <string name="bulunma">Bulundu · %1$s</string>
     <string name="sunum_ac">Sunum modu</string>
     <string name="sunum_kapat">Sunum modunu kapat</string>
+    <string name="ses_acik">Ses: açık</string>
+    <string name="ses_kapali">Ses: kapalı</string>
+    <string name="yeni_rozet">Yeni rozet!</string>
+    <string name="yeni_rozetler">Yeni rozetler!</string>
+    <string name="tamam">Tamam</string>
+
+    <string name="istatistikler">İstatistikler</string>
+    <string name="harita">Harita</string>
+    <string name="bulunan">Bulunan</string>
+    <string name="birakilan">Bırakılan</string>
+    <string name="en_hizli">En hızlı bulma</string>
+    <string name="sunumda_bulunan">%1$d hazine sunum modunda bulundu.</string>
+    <string name="rozetler_baslik">Rozetler (%1$d/%2$d)</string>
+    <string name="rozet_acik">Kazanıldı</string>
+    <string name="rozet_kilitli">Kilitli</string>
+    <string name="harita_bos">Haritada henüz bir şey yok. Hazine bırakınca ya da bulunca burada görünür.</string>
+    <string name="harita_ozet">%1$d bırakılan · %2$d bulunan. Bulunmamış hazineler oyunu bozmasın diye gösterilmez.</string>
+    <string name="harita_birakildi">Bırakıldı · %1$s</string>
+    <string name="harita_bulundu">Bulundu · %1$s</string>
     <string name="sunum_bant">SUNUM MODU · konum simüle ediliyor</string>
 </resources>

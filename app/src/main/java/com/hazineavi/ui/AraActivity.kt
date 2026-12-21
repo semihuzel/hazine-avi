@@ -2,6 +2,8 @@ package com.hazineavi.ui
 
 import android.animation.ValueAnimator
 import android.content.pm.PackageManager
+import android.media.AudioManager
+import android.media.ToneGenerator
 import android.location.Location
 import android.os.Bundle
 import android.os.Handler
@@ -12,6 +14,7 @@ import android.widget.Button
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import com.hazineavi.R
 import com.hazineavi.konum.Konum
@@ -19,6 +22,7 @@ import com.hazineavi.konum.KonumTakipcisi
 import com.hazineavi.konum.Pusula
 import com.hazineavi.konum.Sicaklik
 import com.hazineavi.model.Hazine
+import com.hazineavi.oyun.Oyun
 import com.hazineavi.veri.Veritabani
 import kotlin.math.max
 import kotlin.math.roundToInt
@@ -43,6 +47,7 @@ class AraActivity : AppCompatActivity() {
     private lateinit var odul: View
     private lateinit var sunumBant: View
     private lateinit var sunumButon: Button
+    private lateinit var sesButon: Button
 
     private var hedefYon: Float? = null
     private var cihazYonu = 0f
@@ -53,6 +58,22 @@ class AraActivity : AppCompatActivity() {
     private var sunumModu = false
     private var sunumAdimi = 0
     private val zamanlayici = Handler(Looper.getMainLooper())
+
+    // Geiger sesi
+    private var ses: ToneGenerator? = null
+    private var sesAcik = true
+    private var sonMesafe: Double? = null
+    private val bipIsi = object : Runnable {
+        override fun run() {
+            val mesafe = sonMesafe
+            if (mesafe == null || !sesAcik || hazine.bulundu) {
+                zamanlayici.postDelayed(this, 500)
+                return
+            }
+            ses?.startTone(ToneGenerator.TONE_PROP_BEEP, 60)
+            zamanlayici.postDelayed(this, Konum.bipAraligi(mesafe, hazine.yaricapM))
+        }
+    }
 
     private val izinIste =
         registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { sonuc ->
@@ -97,6 +118,11 @@ class AraActivity : AppCompatActivity() {
         odul = findViewById(R.id.odul)
         sunumBant = findViewById(R.id.sunumBant)
         sunumButon = findViewById(R.id.sunumButon)
+        sesButon = findViewById(R.id.sesButon)
+        sesButon.setOnClickListener {
+            sesAcik = !sesAcik
+            sesButon.setText(if (sesAcik) R.string.ses_acik else R.string.ses_kapali)
+        }
         findViewById<TextView>(R.id.araIpucu).text = hazine.ipucu
 
         arkaRenk = getColor(R.color.soguk)
@@ -120,12 +146,21 @@ class AraActivity : AppCompatActivity() {
         pusula.baslat()
         if (izinVar()) konumuBaslat()
         if (sunumModu) zamanlayici.post(sunumAdimiIsi)
+        ses = try {
+            ToneGenerator(AudioManager.STREAM_MUSIC, 80)
+        } catch (e: RuntimeException) {
+            null // ses donanımı meşgulse oyun sessiz devam eder
+        }
+        zamanlayici.post(bipIsi)
     }
 
     override fun onPause() {
         pusula.durdur()
         takipci.durdur()
         zamanlayici.removeCallbacks(sunumAdimiIsi)
+        zamanlayici.removeCallbacks(bipIsi)
+        ses?.release()
+        ses = null
         super.onPause()
     }
 
@@ -146,6 +181,7 @@ class AraActivity : AppCompatActivity() {
         val mesafe = Konum.mesafe(konum.latitude, konum.longitude, hazine.enlem, hazine.boylam)
         val sicaklik = Konum.sicaklik(mesafe, hazine.yaricapM)
         hedefYon = Konum.yon(konum.latitude, konum.longitude, hazine.enlem, hazine.boylam).toFloat()
+        sonMesafe = mesafe
 
         mesafeYazi.text = Konum.mesafeYaz(mesafe)
         durumYazi.text = sicaklik.etiket
@@ -183,11 +219,20 @@ class AraActivity : AppCompatActivity() {
 
     private fun hazineyiAc() {
         val zaman = System.currentTimeMillis()
+        val once = veritabani.tum()
         veritabani.bulunduIsaretle(hazine.id, zaman, sunumModu)
+        val yeni = Oyun.yeniRozetler(once, veritabani.tum())
         hazine = hazine.copy(bulunma = zaman, sunumModu = sunumModu)
         acButon.visibility = View.GONE
         titret(120, 80, 120, 80, 400)
         oduluGoster(animasyonlu = true)
+        if (yeni.isNotEmpty()) {
+            AlertDialog.Builder(this)
+                .setTitle(if (yeni.size == 1) R.string.yeni_rozet else R.string.yeni_rozetler)
+                .setMessage(yeni.joinToString("\n") { "${it.baslik}: ${it.aciklama}" })
+                .setPositiveButton(R.string.tamam, null)
+                .show()
+        }
     }
 
     private fun oduluGoster(animasyonlu: Boolean) {
@@ -215,6 +260,7 @@ class AraActivity : AppCompatActivity() {
             sunumAdimi = 0
             zamanlayici.post(sunumAdimiIsi)
         } else {
+            sonMesafe = null
             mesafeYazi.setText(R.string.bos_deger)
             durumYazi.setText(R.string.konum_araniyor)
         }

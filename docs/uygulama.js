@@ -20,7 +20,7 @@ let sekme = "ARANAN";
 function ekran(ad, temizlik = null) {
   aktif?.();
   aktif = temizlik;
-  for (const id of ["ana", "birak", "paylas", "ara"]) $(id).hidden = id !== ad;
+  for (const id of ["ana", "birak", "paylas", "ara", "istatistik", "harita"]) $(id).hidden = id !== ad;
   scrollTo(0, 0);
 }
 document.querySelectorAll("[data-geri]").forEach((b) => (b.onclick = anaGoster));
@@ -65,6 +65,72 @@ function anaGoster() {
 }
 $("sekmeAranan").onclick = () => { sekme = "ARANAN"; anaGoster(); };
 $("sekmeBirakilan").onclick = () => { sekme = "BIRAKILAN"; anaGoster(); };
+
+// --- İstatistik ve rozetler ---
+$("istatistikAc").onclick = () => {
+  ekran("istatistik");
+  const i = H.istatistik(hazineler);
+  $("sBulunan").textContent = `${i.bulunan}/${i.aranan}`;
+  $("sBirakilan").textContent = i.birakilan;
+  $("sHizli").textContent = i.enHizli == null ? "–" : H.sureYaz(i.enHizli);
+  $("sSunum").textContent = i.sunumdaBulunan ? `${i.sunumdaBulunan} hazine sunum modunda bulundu.` : "";
+  $("rozetBaslik").textContent = `Rozetler (${i.rozetler.size}/${H.ROZETLER.length})`;
+  const sirali = [...H.ROZETLER].sort((a, b) => i.rozetler.has(b.ad) - i.rozetler.has(a.ad));
+  $("rozetListe").replaceChildren(...sirali.map((r) => {
+    const li = document.createElement("li"), var_ = i.rozetler.has(r.ad);
+    li.className = var_ ? "kazanildi" : "";
+    li.innerHTML = '<span class="rozetIsaret" aria-hidden="true"></span><span class="rozetMetin"><b></b><small></small></span><span class="rozetDurum"></span>';
+    li.querySelector(".rozetIsaret").textContent = r.baslik[0];
+    li.querySelector("b").textContent = r.baslik;
+    li.querySelector("small").textContent = r.aciklama;
+    li.querySelector(".rozetDurum").textContent = var_ ? "Kazanıldı" : "Kilitli";
+    return li;
+  }));
+};
+
+// --- Harita (bulunmamış hazineler gösterilmez) ---
+$("haritaAc").onclick = () => {
+  const gosterilecek = hazineler.filter((h) => h.tur === "BIRAKILAN" || h.bulunma);
+  const birakilan = gosterilecek.filter((h) => h.tur === "BIRAKILAN").length;
+  $("haritaBilgi").textContent = gosterilecek.length
+    ? `${birakilan} bırakılan · ${gosterilecek.length - birakilan} bulunan. Bulunmamış hazineler oyunu bozmasın diye gösterilmez.`
+    : "Haritada henüz bir şey yok. Hazine bırakınca ya da bulunca burada görünür.";
+  let harita = null;
+  ekran("harita", () => harita?.remove());
+  harita = L.map("haritaAlan", { zoomControl: true });
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+  }).addTo(harita);
+  const noktalar = gosterilecek.map((h) => {
+    const birak = h.tur === "BIRAKILAN";
+    const isaret = L.circleMarker([h.enlem, h.boylam], {
+      radius: 10, weight: 3, color: "#fff", fillOpacity: 1, fillColor: birak ? "#1F5C4A" : "#C98A1E",
+    }).addTo(harita);
+    const p = document.createElement("div"), b = document.createElement("b"), s = document.createElement("div");
+    b.textContent = h.ipucu;
+    s.textContent = birak ? `Bırakıldı · ${tarihYaz(h.olusturma)}` : `Bulundu · ${tarihYaz(h.bulunma)}`;
+    p.append(b, s);
+    isaret.bindPopup(p);
+    return [h.enlem, h.boylam];
+  });
+  if (noktalar.length > 1) harita.fitBounds(noktalar, { padding: [40, 40], maxZoom: 18 });
+  else harita.setView(noktalar[0] || [41.6366, 32.3375], noktalar.length ? 17 : 15);
+};
+
+// --- Geiger sesi ---
+let sesBaglami = null;
+function bip() {
+  if (!sesBaglami || sesBaglami.state !== "running") return;
+  const t = sesBaglami.currentTime, o = sesBaglami.createOscillator(), g = sesBaglami.createGain();
+  o.type = "square";
+  o.frequency.value = 1500;
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(0.2, t + 0.005);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.06);
+  o.connect(g).connect(sesBaglami.destination);
+  o.start(t);
+  o.stop(t + 0.07);
+}
 
 // --- Konum ---
 const KONUM_HATALARI = {
@@ -221,6 +287,23 @@ $("qrOkut").onclick = async () => {
 // --- Radar ---
 function araGoster(h) {
   let hedefYon = null, cihazYonu = null, okAci = 0, son = null, sunum = false, adim = 0, sunumSayac = 0;
+  let sonMesafe = null, sesAcik = true, bipSayac = 0;
+  // Tarayıcılar sesi ancak bir dokunuştan sonra açar; link ile gelindiyse düğmeye basılır.
+  try { sesBaglami ??= new AudioContext(); sesBaglami.resume(); } catch { /* ses yok */ }
+  const sesYazisi = () => ($("sesButon").textContent = !sesAcik ? "Ses: kapalı"
+    : sesBaglami?.state === "running" ? "Ses: açık" : "Sesi aç");
+  sesYazisi();
+  $("sesButon").onclick = async () => {
+    if (sesBaglami && sesBaglami.state !== "running") { await sesBaglami.resume(); sesAcik = true; }
+    else sesAcik = !sesAcik;
+    sesYazisi();
+  };
+  setTimeout(sesYazisi, 300);
+  function bipDongusu() {
+    if (sonMesafe != null && sesAcik && !h.bulunma) bip();
+    bipSayac = setTimeout(bipDongusu, sonMesafe == null || h.bulunma ? 500 : H.bipAraligi(sonMesafe, h.yaricap));
+  }
+  bipDongusu();
   const ok = $("ok");
   $("araIpucu").textContent = h.ipucu;
   $("mesafe").textContent = "–";
@@ -250,6 +333,7 @@ function araGoster(h) {
     const m = H.mesafe(k.latitude, k.longitude, h.enlem, h.boylam);
     const s = H.sicaklik(m, h.yaricap);
     hedefYon = H.yon(k.latitude, k.longitude, h.enlem, h.boylam);
+    sonMesafe = m;
     $("mesafe").textContent = H.mesafeYaz(m);
     $("durum").textContent = s.etiket;
     $("dogruluk").textContent = sunum ? "Simüle edilen konum"
@@ -298,22 +382,26 @@ function araGoster(h) {
     $("sunumBant").hidden = !sunum;
     $("sunumButon").textContent = sunum ? "Sunum modunu kapat" : "Sunum modu";
     if (sunum) { adim = 0; sunumAdimi(); sunumSayac = setInterval(sunumAdimi, 1200); }
-    else { $("mesafe").textContent = "–"; $("durum").textContent = "Konum aranıyor"; }
+    else { sonMesafe = null; $("mesafe").textContent = "–"; $("durum").textContent = "Konum aranıyor"; }
   };
 
   $("acButon").onclick = () => {
+    const once = H.istatistik(hazineler).rozetler;
     h.bulunma = Date.now();
     h.sunum = sunum;
     kaydet();
     $("acButon").hidden = true;
     titret(120, 80, 120, 80, 400);
     odulGoster(h, true);
+    const yeni = H.ROZETLER.filter((r) => H.istatistik(hazineler).rozetler.has(r.ad) && !once.has(r.ad));
+    $("odulRozet").textContent = yeni.length ? `Yeni rozet: ${yeni.map((r) => r.baslik).join(", ")}` : "";
   };
 
   ekran("ara", () => {
     konumDurdur();
     clearInterval(sunumSayac);
     clearTimeout(pusulaBekle);
+    clearTimeout(bipSayac);
     removeEventListener(olay, yonGeldi);
     document.querySelector('meta[name="theme-color"]').content = "#14402F";
     document.body.style.removeProperty("--radar");
@@ -321,6 +409,7 @@ function araGoster(h) {
 }
 
 function odulGoster(h, animasyon) {
+  $("odulRozet").textContent = "";
   $("odulMesaj").textContent = h.mesaj || "Gizli mesaj bırakılmamış.";
   $("odulZaman").textContent = `Bulundu · ${tarihYaz(h.bulunma)}${h.sunum ? " · sunum modu" : ""}`;
   const o = $("odul");
